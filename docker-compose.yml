@@ -1,0 +1,41 @@
+services:
+  web:
+    image: odoo:18
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    volumes:
+      - odoo18-web-data:/var/lib/odoo
+      - ./config:/etc/odoo
+      - ./addons:/mnt/extra-addons
+      - ./custom_addons:/mnt/extra-custom-addons
+    environment:
+      - HOST=db
+      - USER=${POSTGRES_USER}
+      - PASSWORD=${POSTGRES_PASSWORD}
+      - ODOO_ADMIN_PASSWD=${ODOO_ADMIN_PASSWD}
+      - ODOO_RC=/tmp/odoo.conf
+    # Salin odoo.conf lalu tambahkan admin_passwd dari .env, kemudian jalankan entrypoint bawaan
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        cp /etc/odoo/odoo.conf /tmp/odoo.conf
+        printf '\nadmin_passwd = %s\n' "$$ODOO_ADMIN_PASSWD" >> /tmp/odoo.conf
+        exec /entrypoint.sh odoo
+    restart: always
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - odoo18-db-data:/var/lib/postgresql/data
+    restart: always
+
+volumes:
+  odoo18-web-data:
+  odoo18-db-data:

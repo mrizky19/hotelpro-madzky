@@ -1,0 +1,16 @@
+# Abaikan semuanya, lalu izinkan yang perlu saja
+/*
+!/.gitignore
+!/.env.example
+!/docker-compose.yml
+!/config/
+!/custom_addons/
+!/CLAUDE.md
+!/README.md
+
+# Kredensial
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
